@@ -161,7 +161,81 @@ const hookTripsCatalog = async () => {
   }
 };
 
+const hookSchedulesCatalog = async () => {
+  const listEl = document.getElementById("schedules-list");
+  const templateEl = document.getElementById("schedule-card-template");
+  const loadingEl = document.getElementById("schedules-loading");
+  const errorEl = document.getElementById("schedules-error");
+  const emptyEl = document.getElementById("schedules-empty");
+  const monthSelect = document.getElementById("month-filter");
+
+  if (!listEl || !templateEl || !monthSelect) {
+    return;
+  }
+
+  const tripId = monthSelect.dataset.tripId;
+
+  const renderSchedules = (schedules) => {
+    const fragment = document.createDocumentFragment();
+    schedules.forEach((schedule) => {
+      const card = templateEl.content.cloneNode(true);
+      card.querySelector('[data-field="departure"]').textContent = schedule.departureTime;
+      card.querySelector('[data-field="arrival"]').textContent = schedule.arrivalTime;
+
+      const daysEl = card.querySelector('[data-field="days"]');
+      (schedule.daysOfWeek || []).forEach((day) => {
+        const badge = document.createElement("span");
+        badge.className = "day-badge";
+        badge.textContent = day.substring(0, 3);
+        daysEl.appendChild(badge);
+      });
+
+      const link = card.querySelector('[data-field="bookLink"]');
+      link.href = `/trips/booking/${schedule.id}`;
+      fragment.appendChild(card);
+    });
+    listEl.replaceChildren(fragment);
+    if (emptyEl) {
+      emptyEl.hidden = schedules.length !== 0;
+    }
+  };
+
+  const loadSchedules = async () => {
+    try {
+      if (loadingEl) {
+        loadingEl.hidden = false;
+      }
+      if (errorEl) {
+        errorEl.hidden = true;
+      }
+      const month = monthSelect.value;
+      const url = month
+        ? `/api/trips/${tripId}/schedules?month=${month}`
+        : `/api/trips/${tripId}/schedules`;
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to load schedules (${response.status})`);
+      }
+      const schedules = await response.json();
+      renderSchedules(schedules);
+    } catch (error) {
+      if (errorEl) {
+        errorEl.hidden = false;
+        errorEl.textContent = "Unable to load schedules right now. Please try again in a moment.";
+      }
+    } finally {
+      if (loadingEl) {
+        loadingEl.hidden = true;
+      }
+    }
+  };
+
+  monthSelect.addEventListener("change", loadSchedules);
+  await loadSchedules();
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   hookTrainsCatalog();
   hookTripsCatalog();
+  hookSchedulesCatalog();
 });
