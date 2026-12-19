@@ -234,8 +234,59 @@ const hookSchedulesCatalog = async () => {
   await loadSchedules();
 };
 
+const hookBookingsAdmin = async () => {
+  const listEl = document.getElementById("bookings-list");
+  const templateEl = document.getElementById("booking-card-template");
+  const loadingEl = document.getElementById("bookings-loading");
+  const errorEl = document.getElementById("bookings-error");
+  const emptyEl = document.getElementById("bookings-empty");
+
+  if (!listEl || !templateEl) {
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/bookings");
+    if (!response.ok) {
+      throw new Error(`Failed to load bookings (${response.status})`);
+    }
+    const bookings = await response.json();
+    const fragment = document.createDocumentFragment();
+
+    bookings.forEach((booking) => {
+      const card = templateEl.content.cloneNode(true);
+      card.querySelector('[data-field="id"]').textContent = booking.id;
+      card.querySelector('[data-field="createdAt"]').textContent = new Date(booking.createdAt).toLocaleDateString();
+      card.querySelector('[data-field="tripId"]').textContent = booking.tripId;
+      card.querySelector('[data-field="scheduleId"]').textContent = booking.scheduleId;
+      card.querySelector('[data-field="ticketClass"]').textContent = booking.ticketClass;
+      card.querySelector('[data-field="selectedDay"]').textContent = booking.selectedDay;
+      card.querySelector('[data-field="passengerCount"]').textContent = booking.passengers.length;
+      card.querySelector('[data-field="passengerNames"]').textContent = booking.passengers.map((p) => `${p.firstName} ${p.lastName}`).join(", ");
+      fragment.appendChild(card);
+    });
+
+    listEl.replaceChildren(fragment);
+    if (loadingEl) {
+      loadingEl.hidden = true;
+    }
+    if (emptyEl) {
+      emptyEl.hidden = bookings.length !== 0;
+    }
+  } catch (error) {
+    if (loadingEl) {
+      loadingEl.hidden = true;
+    }
+    if (errorEl) {
+      errorEl.hidden = false;
+      errorEl.textContent = "Unable to load bookings right now. Please try again in a moment.";
+    }
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   hookTrainsCatalog();
   hookTripsCatalog();
   hookSchedulesCatalog();
+  hookBookingsAdmin();
 });

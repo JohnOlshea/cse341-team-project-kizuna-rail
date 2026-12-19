@@ -5,7 +5,6 @@ import pkg from "./package.json" with { type: "json" };
 import globalMiddleware from "./src/middleware/global.js";
 import ejsRoutes from "./src/routes/ejs-routes.js";
 import apiRoutes from "./src/routes/api-routes.js";
-import railTripsRouter from "./src/routes/trips.js";
 import { specs, swaggerUi } from "./src/docs/swagger.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -33,7 +32,6 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specs));
 // EJS pages first, then API, then legacy trips booking routes (Prompt 3 removes these)
 app.use("/", ejsRoutes);
 app.use("/api", apiRoutes);
-app.use("/trips", railTripsRouter);
 
 app.use((req, res, next) => {
   const err = new Error("Page Not Found");
