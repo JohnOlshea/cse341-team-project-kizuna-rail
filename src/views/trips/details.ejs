@@ -70,9 +70,38 @@
 
         <div class="route-schedules">
             <h2>Available Schedules</h2>
+
+            <label for="month-filter">Filter by month:</label>
+            <select id="month-filter" data-trip-id="<%= details.id %>">
+                <option value="">All months</option>
+                <% details.operatingMonths.forEach((month) => { %>
+                <option value="<%= month %>"><%= month %></option>
+                <% }); %>
+            </select>
+
             <div class="schedules-state" id="schedules-loading">Loading schedules...</div>
             <div class="schedules-state schedules-error" id="schedules-error" hidden></div>
+            <div class="schedules-state" id="schedules-empty" hidden>No schedules for this month.</div>
+
             <div class="schedules-grid" id="schedules-list"></div>
+
+            <template id="schedule-card-template">
+                <div class="schedule-card">
+                <div class="schedule-times">
+                    <div class="time-block">
+                    <span class="time-label">Departs</span>
+                    <span class="time-value" data-field="departure"></span>
+                    </div>
+                    <span class="time-arrow">→</span>
+                    <div class="time-block">
+                    <span class="time-label">Arrives</span>
+                    <span class="time-value" data-field="arrival"></span>
+                    </div>
+                </div>
+                <div class="schedule-days" data-field="days"></div>
+                <a href="#" class="book-btn" data-field="bookLink">Book Now</a>
+                </div>
+            </template>
         </div>
     </div>
 </article>
