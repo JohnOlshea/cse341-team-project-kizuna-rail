@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getAllTrains, getTrainById } from '../controllers/trains.js';
 import { getAllTrips, getTripById } from '../controllers/trips.js';
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from "../controllers/schedules.js";
+import { getAllBookings } from "../controllers/bookings.js";
 
 const router = Router();
 
@@ -99,5 +100,18 @@ router.get("/trips/:id/schedules", (req, res) => {
   }
   return getSchedulesForTrip(req, res);
 });
+
+/**
+ * @swagger
+ * /api/bookings:
+ *   get:
+ *     summary: Get all bookings
+ *     responses:
+ *       200:
+ *         description: List of bookings
+ *       500:
+ *         description: Failed to fetch bookings
+ */
+router.get("/bookings", getAllBookings);
 
 export default router;

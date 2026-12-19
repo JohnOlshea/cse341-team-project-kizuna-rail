@@ -1,0 +1,31 @@
+<%- include('./partials/header') %>
+
+<section class="bookings-admin">
+  <h1><%- title %></h1>
+  <p>All bookings, loaded from the API.</p>
+
+  <div class="bookings-state" id="bookings-loading">Loading bookings...</div>
+  <div class="bookings-state bookings-error" id="bookings-error" hidden></div>
+  <div class="bookings-state" id="bookings-empty" hidden>No bookings yet.</div>
+
+  <div class="bookings-list" id="bookings-list"></div>
+
+  <template id="booking-card-template">
+    <article class="booking-card">
+      <header>
+        <h2 data-field="id"></h2>
+        <span data-field="createdAt"></span>
+      </header>
+      <dl>
+        <div><dt>Trip</dt><dd data-field="tripId"></dd></div>
+        <div><dt>Schedule</dt><dd data-field="scheduleId"></dd></div>
+        <div><dt>Ticket</dt><dd data-field="ticketClass"></dd></div>
+        <div><dt>Day</dt><dd data-field="selectedDay"></dd></div>
+        <div><dt>Passengers</dt><dd data-field="passengerCount"></dd></div>
+      </dl>
+      <p data-field="passengerNames"></p>
+    </article>
+  </template>
+</section>
+
+<%- include('./partials/footer') %>
