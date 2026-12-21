@@ -4,6 +4,7 @@ import { getAllTrips, getTripById } from '../controllers/trips.js';
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from "../controllers/schedules.js";
 import { getAllBookings } from "../controllers/bookings.js";
 import { getAllTicketClasses } from "../controllers/ticket-classes.js";
+import { getAllStations, getStationById } from "../controllers/stations.js";
 
 const router = Router();
 
@@ -127,5 +128,45 @@ router.get("/bookings", getAllBookings);
  *         description: Failed to fetch ticket classes
  */
 router.get("/ticket-classes", getAllTicketClasses);
+
+/**
+ * @swagger
+ * /api/stations:
+ *   get:
+ *     summary: Get all stations, optionally filtered by region
+ *     parameters:
+ *       - in: query
+ *         name: region
+ *         required: false
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: List of stations
+ *       500:
+ *         description: Failed to fetch stations
+ */
+router.get("/stations", getAllStations);
+
+/**
+ * @swagger
+ * /api/stations/{stationId}:
+ *   get:
+ *     summary: Get one station by ID
+ *     parameters:
+ *       - in: path
+ *         name: stationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: One station
+ *       404:
+ *         description: Station not found
+ *       500:
+ *         description: Failed to fetch station
+ */
+router.get("/stations/:stationId", getStationById);
 
 export default router;

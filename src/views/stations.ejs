@@ -1,0 +1,35 @@
+<%- include('./partials/header') %>
+
+<section class="stations">
+  <h1><%- title %></h1>
+  <p>Explore the stations along the Kizuna Rail network.</p>
+
+  <label for="stations-region-filter">Filter by region</label>
+  <select id="stations-region-filter">
+    <option value="">All regions</option>
+    <option value="central">Central</option>
+    <option value="northern">Northern</option>
+    <option value="kansai">Kansai</option>
+    <option value="hokkaido">Hokkaido</option>
+  </select>
+
+  <div class="stations-state" id="stations-loading">Loading stations...</div>
+  <div class="stations-state stations-error" id="stations-error" hidden></div>
+  <div class="stations-state" id="stations-empty" hidden>No stations found.</div>
+
+  <div class="stations-list" id="stations-list"></div>
+
+  <template id="station-card-template">
+    <article class="station-card">
+      <header>
+        <h2 data-field="name"></h2>
+        <span data-field="prefecture"></span>
+      </header>
+      <p><strong>Region:</strong> <span data-field="region"></span></p>
+      <p data-field="description"></p>
+      <ul data-field="facilities"></ul>
+    </article>
+  </template>
+</section>
+
+<%- include('./partials/footer') %>
