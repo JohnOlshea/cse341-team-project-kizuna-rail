@@ -1,0 +1,26 @@
+<%- include('./partials/header') %>
+
+<section class="ticket-classes">
+  <h1><%- title %></h1>
+  <p>Choose the class that fits how you want to travel.</p>
+
+  <div class="ticket-classes-state" id="ticket-classes-loading">Loading ticket classes...</div>
+  <div class="ticket-classes-state ticket-classes-error" id="ticket-classes-error" hidden></div>
+  <div class="ticket-classes-state" id="ticket-classes-empty" hidden>No ticket classes found.</div>
+
+  <div class="ticket-classes-list" id="ticket-classes-list"></div>
+
+  <template id="ticket-class-card-template">
+    <article class="ticket-class-card">
+      <header>
+        <h2 data-field="name"></h2>
+        <span data-field="class"></span>
+      </header>
+      <p data-field="description"></p>
+      <p><strong>Price per km:</strong> <span data-field="pricePerKm"></span></p>
+      <ul data-field="amenities"></ul>
+    </article>
+  </template>
+</section>
+
+<%- include('./partials/footer') %>

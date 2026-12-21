@@ -2,6 +2,7 @@ import { Router } from "express";
 import { homePage, aboutPage, testErrorPage } from "./index.js";
 import { listTripsPage, tripDetailsPage } from "../controllers/trips.js";
 import { bookingPage, processBookingRequest, bookingConfirmationPage, bookingsAdminPage } from "../controllers/bookings.js";
+import { ticketClassesPage } from "../controllers/ticket-classes.js";
 
 const router = Router();
 
@@ -11,6 +12,8 @@ router.get("/about", aboutPage);
 router.get("/trains", (req, res) => {
   return res.render("trains", { title: "Trains" });
 });
+
+router.get("/ticket-classes", ticketClassesPage);
 
 router.get("/trips", listTripsPage);
 router.get("/trips/:tripId", tripDetailsPage);
