@@ -14,8 +14,13 @@ const starterCollections = [
 
 const initializeDatabase = async (db) => {
   if (!db) {
-    throw new Error('A database connection is required to initialize data.');
+    throw new Error("A database connection is required to initialize data.");
   }
+
+  const roles = db.collection("roles");
+  await roles.deleteMany({});
+  await roles.insertMany([{ name: "customer" }, { name: "admin" }]);
+  await roles.createIndex({ name: 1 }, { unique: true });
 
   for (const [collectionName, documents] of starterCollections) {
     const collection = db.collection(collectionName);
@@ -23,7 +28,7 @@ const initializeDatabase = async (db) => {
     await collection.insertMany(documents);
   }
 
-  const bookings = db.collection('bookings');
+  const bookings = db.collection("bookings");
   await bookings.deleteMany({});
   await bookings.createIndex({ id: 1 }, { unique: true });
 };

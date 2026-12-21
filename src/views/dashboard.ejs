@@ -1,0 +1,15 @@
+<%- include('./partials/header') %>
+<h1>Dashboard</h1>
+<% if (user) { %>
+  <p>Welcome, <%= user.displayName %></p>
+  <dl>
+    <div><dt>Display name</dt><dd><%= user.displayName %></dd></div>
+    <div><dt>Username</dt><dd><%= user.username %></dd></div>
+    <div><dt>Email</dt><dd><%= user.email %></dd></div>
+    <div><dt>Role</dt><dd><%= user.role %></dd></div>
+  </dl>
+  <% if (user.role === 'admin') { %>
+    <p><a href="/admin">Go to Admin Dashboard</a></p>
+  <% } %>
+<% } %>
+<%- include('./partials/footer') %>

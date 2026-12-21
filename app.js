@@ -1,8 +1,10 @@
 import express from "express";
+import session from "express-session";
 import Path from "path";
 import { fileURLToPath } from "url";
 import pkg from "./package.json" with { type: "json" };
 import globalMiddleware from "./src/middleware/global.js";
+import { loadSessionUser } from "./src/middleware/auth.js";
 import ejsRoutes from "./src/routes/ejs-routes.js";
 import apiRoutes from "./src/routes/api-routes.js";
 import { specs, swaggerUi } from "./src/docs/swagger.js";
@@ -11,6 +13,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = Path.dirname(__filename);
 
 const app = express();
+
+const SESSION_SECRET = process.env.SESSION_SECRET;
+if (!SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is required.");
+}
 
 app.use((req, res, next) => {
   res.locals.appVersion = pkg.version;
@@ -26,10 +33,20 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 app.use(globalMiddleware);
 
+// Session BEFORE routes that use req.session / req.user
+app.use(session({
+  secret: SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  cookie: { maxAge: 60 * 60 * 1000 },
+}));
+app.use(loadSessionUser);
+
 // Swagger docs
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specs));
 
-// EJS pages first, then API, then legacy trips booking routes (Prompt 3 removes these)
+// EJS pages first, then API
 app.use("/", ejsRoutes);
 app.use("/api", apiRoutes);
 

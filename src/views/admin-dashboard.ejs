@@ -1,0 +1,8 @@
+<%- include('./partials/header') %>
+<h1>Admin Dashboard</h1>
+<p>Welcome to the Admin Dashboard</p>
+<% if (user) { %>
+  <p>Signed in as <%= user.displayName %> (<%= user.role %>)</p>
+<% } %>
+<p><a href="/dashboard">Back to Dashboard</a></p>
+<%- include('./partials/footer') %>
