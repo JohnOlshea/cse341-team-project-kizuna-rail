@@ -3,6 +3,7 @@ import { getAllTrains, getTrainById } from '../controllers/trains.js';
 import { getAllTrips, getTripById } from '../controllers/trips.js';
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from "../controllers/schedules.js";
 import { getAllBookings } from "../controllers/bookings.js";
+import { getAllTicketClasses } from "../controllers/ticket-classes.js";
 
 const router = Router();
 
@@ -113,5 +114,18 @@ router.get("/trips/:id/schedules", (req, res) => {
  *         description: Failed to fetch bookings
  */
 router.get("/bookings", getAllBookings);
+
+/**
+ * @swagger
+ * /api/ticket-classes:
+ *   get:
+ *     summary: Get all ticket classes
+ *     responses:
+ *       200:
+ *         description: List of ticket classes
+ *       500:
+ *         description: Failed to fetch ticket classes
+ */
+router.get("/ticket-classes", getAllTicketClasses);
 
 export default router;

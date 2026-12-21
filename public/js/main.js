@@ -284,9 +284,64 @@ const hookBookingsAdmin = async () => {
   }
 };
 
+const hookTicketClasses = async () => {
+  const listEl = document.getElementById("ticket-classes-list");
+  const templateEl = document.getElementById("ticket-class-card-template");
+  const loadingEl = document.getElementById("ticket-classes-loading");
+  const errorEl = document.getElementById("ticket-classes-error");
+  const emptyEl = document.getElementById("ticket-classes-empty");
+
+  if (!listEl || !templateEl) {
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/ticket-classes");
+    if (!response.ok) {
+      throw new Error(`Failed to load ticket classes (${response.status})`);
+    }
+    const ticketClasses = await response.json();
+    const fragment = document.createDocumentFragment();
+
+    ticketClasses.forEach((ticketClass) => {
+      const card = templateEl.content.cloneNode(true);
+      card.querySelector('[data-field="name"]').textContent = ticketClass.name;
+      card.querySelector('[data-field="class"]').textContent = ticketClass.class;
+      card.querySelector('[data-field="description"]').textContent = ticketClass.description;
+      card.querySelector('[data-field="pricePerKm"]').textContent = ticketClass.pricePerKm;
+
+      const amenitiesEl = card.querySelector('[data-field="amenities"]');
+      ticketClass.amenities.forEach((amenity) => {
+        const li = document.createElement("li");
+        li.textContent = amenity;
+        amenitiesEl.appendChild(li);
+      });
+
+      fragment.appendChild(card);
+    });
+
+    listEl.replaceChildren(fragment);
+    if (loadingEl) {
+      loadingEl.hidden = true;
+    }
+    if (emptyEl) {
+      emptyEl.hidden = ticketClasses.length !== 0;
+    }
+  } catch (error) {
+    if (loadingEl) {
+      loadingEl.hidden = true;
+    }
+    if (errorEl) {
+      errorEl.hidden = false;
+      errorEl.textContent = "Unable to load ticket classes right now. Please try again in a moment.";
+    }
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   hookTrainsCatalog();
   hookTripsCatalog();
   hookSchedulesCatalog();
   hookBookingsAdmin();
+  hookTicketClasses();
 });

@@ -1,8 +1,8 @@
 import { generateConfirmationCode } from "../includes/helpers.js";
 import { createBooking as createBookingModel, getAllBookings as findAllBookings, getBookingById as findBookingById } from "../models/bookings.js";
-import { getSchedulesByTripId } from "../models/schedules.js";
 import { getTripById } from "../models/trips.js";
-import { getDb } from "../db/connect.js";
+import { getScheduleById } from "../models/schedules.js";
+import { getAllTicketClasses } from "../models/ticket-classes.js";
 
 // ---- API controller ----
 
@@ -25,10 +25,8 @@ export async function bookingPage(req, res, next) {
     const { scheduleId } = req.params;
 
     // Schedules model returns all schedules for a trip, so find the one schedule by id.
-    // Prompt 4 will replace the ticketClasses query below with a ticket-classes model.
     const scheduleIdNumber = Number(scheduleId);
-    const db = getDb();
-    const schedule = await db.collection("schedules").findOne({ id: scheduleIdNumber });
+    const schedule = await getScheduleById(scheduleIdNumber);
 
     if (!schedule) {
       const err = new Error("Page Not Found");
@@ -37,7 +35,7 @@ export async function bookingPage(req, res, next) {
     }
 
     const trip = await getTripById(schedule.tripId);
-    const ticketClasses = await db.collection("ticketClasses").find({}).toArray();
+    const ticketClasses = await getAllTicketClasses();
     const ticketOptions = ticketClasses.map((ticketClass) => ({
       class: ticketClass.class,
       name: ticketClass.name,
