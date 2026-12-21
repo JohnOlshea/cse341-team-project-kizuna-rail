@@ -338,10 +338,83 @@ const hookTicketClasses = async () => {
   }
 };
 
+const hookStations = async () => {
+  const listEl = document.getElementById("stations-list");
+  const templateEl = document.getElementById("station-card-template");
+  const loadingEl = document.getElementById("stations-loading");
+  const errorEl = document.getElementById("stations-error");
+  const emptyEl = document.getElementById("stations-empty");
+  const regionSelect = document.getElementById("stations-region-filter");
+
+  if (!listEl || !templateEl) {
+    return;
+  }
+
+  const renderStations = (stations) => {
+    const fragment = document.createDocumentFragment();
+    stations.forEach((station) => {
+      const card = templateEl.content.cloneNode(true);
+      card.querySelector('[data-field="name"]').textContent = station.name;
+      card.querySelector('[data-field="prefecture"]').textContent = station.prefecture;
+      card.querySelector('[data-field="region"]').textContent = station.region;
+      card.querySelector('[data-field="description"]').textContent = station.description;
+
+      const facilitiesEl = card.querySelector('[data-field="facilities"]');
+      station.facilities.forEach((facility) => {
+        const li = document.createElement("li");
+        li.textContent = facility;
+        facilitiesEl.appendChild(li);
+      });
+
+      fragment.appendChild(card);
+    });
+    listEl.replaceChildren(fragment);
+    if (emptyEl) {
+      emptyEl.hidden = stations.length !== 0;
+    }
+  };
+
+  const loadStations = async () => {
+    try {
+      if (loadingEl) {
+        loadingEl.hidden = false;
+      }
+      if (errorEl) {
+        errorEl.hidden = true;
+      }
+      const region = regionSelect ? regionSelect.value : "";
+      const url = region
+        ? `/api/stations?region=${region}`
+        : "/api/stations";
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to load stations (${response.status})`);
+      }
+      const stations = await response.json();
+      renderStations(stations);
+    } catch (error) {
+      if (errorEl) {
+        errorEl.hidden = false;
+        errorEl.textContent = "Unable to load stations right now. Please try again in a moment.";
+      }
+    } finally {
+      if (loadingEl) {
+        loadingEl.hidden = true;
+      }
+    }
+  };
+
+  if (regionSelect) {
+    regionSelect.addEventListener("change", loadStations);
+  }
+  await loadStations();
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   hookTrainsCatalog();
   hookTripsCatalog();
   hookSchedulesCatalog();
   hookBookingsAdmin();
   hookTicketClasses();
+  hookStations();
 });
