@@ -18,6 +18,11 @@ const bookingSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: false,
+    },
     scheduleId: { type: String, required: true, trim: true },
     tripId: { type: String, required: true, trim: true },
     ticketClass: { type: String, required: true, trim: true },

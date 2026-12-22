@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { homePage, aboutPage, testErrorPage } from "./index.js";
 import { listTripsPage, tripDetailsPage } from "../controllers/trips.js";
-import { bookingPage, processBookingRequest, bookingConfirmationPage, bookingsAdminPage } from "../controllers/bookings.js";
+import { bookingPage, processBookingRequest, bookingConfirmationPage, bookingsAdminPage, myBookingsPage } from "../controllers/bookings.js";
 import { ticketClassesPage } from "../controllers/ticket-classes.js";
 import { stationsPage } from "../controllers/stations.js";
 import { registerPage, loginPage, register, login, logout, dashboardPage, adminDashboardPage } from "../controllers/auth.js";
@@ -22,10 +22,10 @@ router.get("/stations", stationsPage);
 router.get("/trips", listTripsPage);
 router.get("/trips/:tripId", tripDetailsPage);
 
-router.get("/trips/booking/:scheduleId", bookingPage);
-router.post("/trips/book", processBookingRequest);
-router.get("/trips/confirmation/:bookingId", bookingConfirmationPage);
-
+router.get("/trips/booking/:scheduleId", requirePageLogin, bookingPage);
+router.post("/trips/book", requirePageLogin, processBookingRequest);
+router.get("/trips/confirmation/:bookingId", requirePageLogin, bookingConfirmationPage);
+router.get("/my-bookings", requirePageLogin, myBookingsPage);
 router.get("/bookings-admin", bookingsAdminPage);
 
 router.get("/register", registerPage);

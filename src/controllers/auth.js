@@ -61,14 +61,15 @@ export async function login(req, res, next) {
     if (!passwordMatches) {
       return res.status(401).render("login", { title: "Sign In", message: "Invalid email or password." });
     }
+    const roleName = user.role?.name || "customer";
     req.session.user = {
       id: user._id.toString(),
       displayName: user.displayName,
       username: user.username,
       email: user.email,
-      role: user.role.name,
+      role: roleName,
     };
-    if (user.role.name === "admin") {
+    if (roleName === "admin") {
       return res.redirect("/admin");
     }
     return res.redirect("/dashboard");
