@@ -2,9 +2,10 @@ import { Router } from 'express';
 import { getAllTrains, getTrainById } from '../controllers/trains.js';
 import { getAllTrips, getTripById } from '../controllers/trips.js';
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from "../controllers/schedules.js";
-import { getAllBookings } from "../controllers/bookings.js";
+import { getAllBookings, getBookingById } from "../controllers/bookings.js";
 import { getAllTicketClasses } from "../controllers/ticket-classes.js";
 import { getAllStations, getStationById } from "../controllers/stations.js";
+import { requireApiLogin } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -107,14 +108,41 @@ router.get("/trips/:id/schedules", (req, res) => {
  * @swagger
  * /api/bookings:
  *   get:
- *     summary: Get all bookings
+ *     summary: Get bookings for signed-in user, admin gets all bookings
  *     responses:
  *       200:
  *         description: List of bookings
+ *       401:
+ *         description: Not signed in
  *       500:
  *         description: Failed to fetch bookings
  */
-router.get("/bookings", getAllBookings);
+router.get("/bookings", requireApiLogin, getAllBookings);
+
+/**
+ * @swagger
+ * /api/bookings/{id}:
+ *   get:
+ *     summary: Get one booking by ID, owner or admin only
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: One booking
+ *       401:
+ *         description: Not signed in
+ *       403:
+ *         description: Not the owner of this booking
+ *       404:
+ *         description: Booking not found
+ *       500:
+ *         description: Failed to fetch booking
+ */
+router.get("/bookings/:id", requireApiLogin, getBookingById);
 
 /**
  * @swagger
